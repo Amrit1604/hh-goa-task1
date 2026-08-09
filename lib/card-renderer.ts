@@ -143,20 +143,15 @@ function drawHeaderWordmark(ctx: CanvasRenderingContext2D, width: number, theme:
 
   ctx.textAlign = 'center';
 
-  // HACKER - shifted left slightly to create clean spacing from Hindi wordmark
-  ctx.font = `900 64px ${theme.titleFont}`;
+  // HACKER HOUSE - kept together as the primary phrase
+  ctx.font = `900 62px ${theme.titleFont}`;
   ctx.fillStyle = theme.text;
-  ctx.fillText('HACKER', width / 2 - 225, y);
+  ctx.fillText('HACKER HOUSE', width / 2 - 70, y);
 
-  // Large Hindi "गोवा" in hot pink - shifted right (+12px) so top bar does not touch HACKER
+  // Devanagari "गोवा" in hot pink placed after HACKER HOUSE
   ctx.fillStyle = theme.primary;
-  ctx.font = '900 68px "Noto Sans Devanagari", sans-serif, Georgia';
-  ctx.fillText('गोवा', width / 2 + 12, y + 4);
-
-  // HOUSE - cleanly spaced to the right
-  ctx.fillStyle = theme.text;
-  ctx.font = `900 64px ${theme.titleFont}`;
-  ctx.fillText('HOUSE', width / 2 + 235, y);
+  ctx.font = '900 64px "Noto Sans Devanagari", sans-serif, Georgia';
+  ctx.fillText('गोवा', width / 2 + 285, y + 4);
 
   // Subtext Date Ribbon
   ctx.fillStyle = theme.secondary;

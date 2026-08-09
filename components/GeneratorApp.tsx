@@ -290,7 +290,7 @@ export function GeneratorApp() {
               </div>
 
               <h1 className="mt-4 font-serif-headline text-4xl font-black leading-none tracking-tight text-[#f7cf3b] md:text-6xl lg:text-7xl">
-                HACKER <span className="text-[#e8177d]">गोवा</span> HOUSE
+                HACKER HOUSE <span className="text-[#e8177d]">गोवा</span>
               </h1>
               
               <p className="mt-3 text-lg font-bold text-[#f7cf3b] font-mono-metadata">
@@ -516,7 +516,7 @@ export function GeneratorApp() {
           </div>
 
           <h2 className="mt-6 font-serif-headline text-4xl font-black tracking-tight text-[#f7cf3b] md:text-6xl">
-            HACKER <span className="text-[#e8177d]">गोवा</span> HOUSE
+            HACKER HOUSE <span className="text-[#e8177d]">गोवा</span>
           </h2>
 
           <p className="mt-2 font-mono-metadata text-sm font-bold text-[#f7cf3b]">
