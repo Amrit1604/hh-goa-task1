@@ -560,17 +560,11 @@ async function drawStatStrip3Column(
   const hashNum = Math.abs(hashString(seed));
   const builderId = `#HH-GOA-${((hashNum % 8999) + 1000)}`;
 
-  const qrPayload = [
-    '✦ HACKER HOUSE GOA 2026 ✦',
-    'STATUS: VERIFIED BUILDER PASS',
-    '--------------------------------',
-    `NAME: ${(name || 'GOA BUILDER').trim().toUpperCase()}`,
-    `BUILDER ID: ${builderId}`,
-    stack && stack.trim() ? `ROLE: ${stack.trim().toUpperCase()}` : null,
-    teamName && teamName.trim() ? `TEAM: ${teamName.trim().toUpperCase()}` : null,
-    'EVENT: OCT 28–31, 2026 (GOA, INDIA)',
-    'GENUINE PASS VERIFIED ✔'
-  ].filter(Boolean).join('\n');
+  const baseUrl = typeof window !== 'undefined'
+    ? window.location.origin
+    : (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000');
+  const cleanId = builderId.replace('#', '');
+  const qrPayload = `${baseUrl}/card/${cleanId}?name=${encodeURIComponent(name || 'BUILDER')}`;
 
   // 1st Card: Full Scannable Dynamic QR Code Card (Replaces BUILDER CLASS)
   ctx.save();
@@ -586,9 +580,9 @@ async function drawStatStrip3Column(
   ctx.textAlign = 'center';
   ctx.fillText('✦ BUILDER QR ID ✦', startX + colW / 2, y + 26);
 
-  const qrSize = 124;
+  const qrSize = 130;
   const qrX = startX + (colW - qrSize) / 2;
-  const qrY = y + 38;
+  const qrY = y + 36;
   await drawRealQrCode(ctx, qrX, qrY, qrSize, qrPayload, theme);
 
   ctx.fillStyle = theme.secondary;
@@ -619,10 +613,10 @@ async function drawRealQrCode(
 ) {
   try {
     const dataUrl = await QRCode.toDataURL(textToEncode, {
-      margin: 1,
+      margin: 2,
       width: size,
       color: {
-        dark: '#07130e',
+        dark: '#000000',
         light: '#ffffff'
       }
     });
@@ -634,9 +628,13 @@ async function drawRealQrCode(
     });
 
     ctx.save();
+    // Draw white background card for QR code
+    ctx.fillStyle = '#ffffff';
     roundRect(ctx, x, y, size, size, 12);
-    ctx.clip();
-    ctx.drawImage(img, x, y, size, size);
+    ctx.fill();
+
+    // Draw QR code image cleanly inside without clipping finder patterns
+    ctx.drawImage(img, x + 4, y + 4, size - 8, size - 8);
     ctx.restore();
   } catch (err) {
     console.warn('QR Code generation fallback:', err);

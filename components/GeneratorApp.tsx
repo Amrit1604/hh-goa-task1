@@ -21,7 +21,7 @@ export function GeneratorApp() {
   const [teamName, setTeamName] = useState('');
   const [stack, setStack] = useState('Full Stack & AI Engineer');
   const [shipping, setShipping] = useState('Building Autonomous AI');
-  const [enableDuotone, setEnableDuotone] = useState(true);
+  const [enableDuotone, setEnableDuotone] = useState(false);
   const [enableBgRemoval, setEnableBgRemoval] = useState(false);
   const [isRemovingBg, setIsRemovingBg] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
