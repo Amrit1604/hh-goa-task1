@@ -56,7 +56,13 @@ export async function composeCanvas(options: {
   if (!ctx) return;
 
   const seed = `${name}-${stack}-${shipping}-${theme.id}`;
-  drawBackground(ctx, width, height, theme);
+  
+  const [goaBgImg, treesBgImg] = await Promise.all([
+    loadImageAsset('/goa.png'),
+    loadImageAsset('/trees.png')
+  ]);
+
+  drawBackground(ctx, width, height, theme, goaBgImg, treesBgImg);
   drawGenerativeBackground(ctx, width, height, theme, seed);
 
   if (mode === 'pfp') {
@@ -88,13 +94,44 @@ export async function composeCanvas(options: {
   drawFooterBanner(ctx, width, footerY, theme);
 }
 
-function drawBackground(ctx: CanvasRenderingContext2D, width: number, height: number, theme: ThemeConfig) {
+function drawBackground(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  theme: ThemeConfig,
+  goaImg?: HTMLImageElement | null,
+  treesImg?: HTMLImageElement | null
+) {
   const gradient = ctx.createLinearGradient(0, 0, width, height);
   gradient.addColorStop(0, '#07130e');
   gradient.addColorStop(0.5, '#0f4a2e');
   gradient.addColorStop(1, '#07130e');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, width, height);
+
+  // Blend Goa Beach Sunset Illustration into card canvas background
+  if (goaImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.32;
+    ctx.drawImage(goaImg, 0, height - 980, width, 980);
+
+    // Fade top edge of sunset scenery into dark green
+    const fadeGrad = ctx.createLinearGradient(0, height - 980, 0, height - 550);
+    fadeGrad.addColorStop(0, '#07130e');
+    fadeGrad.addColorStop(0.6, 'rgba(7, 19, 14, 0.4)');
+    fadeGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = fadeGrad;
+    ctx.fillRect(0, height - 980, width, 450);
+    ctx.restore();
+  }
+
+  // Blend palm tree silhouettes and flower details from trees.png
+  if (treesImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.20;
+    ctx.drawImage(treesImg, 0, 0, width, height);
+    ctx.restore();
+  }
 
   ctx.save();
   ctx.lineWidth = 16;
@@ -107,6 +144,15 @@ function drawBackground(ctx: CanvasRenderingContext2D, width: number, height: nu
   roundRect(ctx, 32, 32, width - 64, height - 64, 30);
   ctx.stroke();
   ctx.restore();
+}
+
+function loadImageAsset(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
 }
 
 function drawTopRibbonTab(ctx: CanvasRenderingContext2D, width: number, theme: ThemeConfig) {
