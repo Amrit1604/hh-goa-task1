@@ -229,14 +229,45 @@ export function GeneratorApp() {
       ? new URL(shareUrl, window.location.origin).href
       : window.location.href;
     const caption = `${name} — ${title} | HACKER HOUSE GOA 2026 #FrameInGoa`;
-    if (navigator.share && typeof navigator.canShare === 'function') {
+
+    if (previewRef.current) {
       try {
-        await navigator.share({ title: 'HACKER HOUSE GOA 2026', text: caption, url: cardUrl });
-        return;
+        const blob = await new Promise<Blob | null>((res) => previewRef.current?.toBlob(res, 'image/png'));
+        if (blob) {
+          // 1. Mobile Web Share with actual PNG photo attachment
+          const file = new File([blob], `${name.replace(/\s+/g, '-').toLowerCase()}-pass.png`, { type: 'image/png' });
+          if (navigator.share && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'HACKER HOUSE GOA 2026',
+              text: caption,
+              url: cardUrl,
+              files: [file]
+            });
+            return;
+          }
+
+          // 2. Desktop: Copy PNG image to Clipboard so user can Ctrl+V into Twitter
+          if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+            try {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              setStatus('📸 Card image copied to clipboard! Paste (Ctrl+V) directly into Twitter.');
+            } catch {
+              // fallback
+            }
+          }
+
+          // 3. Auto-download PNG image for quick Twitter upload
+          const link = document.createElement('a');
+          link.download = `${name.replace(/\s+/g, '-').toLowerCase()}-pass.png`;
+          link.href = URL.createObjectURL(blob);
+          link.click();
+          URL.revokeObjectURL(link.href);
+        }
       } catch {
-        // Fallback to X intent
+        // Continue to Twitter intent
       }
     }
+
     const intent = `https://twitter.com/intent/tweet?text=${encodeURIComponent(caption)}&url=${encodeURIComponent(cardUrl)}`;
     window.open(intent, '_blank', 'noopener,noreferrer');
   }
@@ -525,12 +556,12 @@ export function GeneratorApp() {
 
           <div className="mt-6 flex flex-wrap justify-center gap-4 font-mono-metadata text-xs font-bold uppercase text-[#f7cf3b]">
             <a
-              href="https://hhgoa.com"
+              href="https://hh-goa-task1.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full border-2 border-[#f7cf3b] bg-[#07130e] px-5 py-2 hover:bg-[#f7cf3b] hover:text-[#07130e] transition"
             >
-              hhgoa.com
+              hh-goa-task1.vercel.app
             </a>
             <span className="rounded-full border-2 border-[#e8177d] bg-[#e8177d]/20 px-5 py-2 text-[#ff8dc5]">
               #FrameInGoa

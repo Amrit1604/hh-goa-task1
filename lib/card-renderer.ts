@@ -73,7 +73,7 @@ export async function composeCanvas(options: {
   drawTopRibbonTab(ctx, width, theme);
   drawHeaderWordmark(ctx, width, theme);
 
-  const heroY = 210;
+  const heroY = 238;
   const heroH = photos.length > 1 ? 480 : 490;
 
   if (photos.length <= 1) {
@@ -84,10 +84,10 @@ export async function composeCanvas(options: {
   }
 
   const hasTeam = Boolean(teamName && teamName.trim());
-  const nameBoxY = heroY + heroH + 15;
+  const nameBoxY = heroY + heroH + 20;
   drawNamePlateAndStack(ctx, width, nameBoxY, name, stack, teamName, theme);
 
-  const statStripY = hasTeam ? nameBoxY + 250 : nameBoxY + 190;
+  const statStripY = hasTeam ? nameBoxY + 255 : nameBoxY + 225;
   await drawStatStrip3Column(ctx, width, statStripY, theme, title, shipping, seed, name, stack, teamName);
 
   const footerY = height - 115;
@@ -275,23 +275,24 @@ function drawSinglePhotoHero(
   ctx.save();
   const centerX = width / 2;
   const centerY = y + height / 2 - 10;
-  const radius = 230;
 
   if (theme.frameShape === 'circle') {
+    const radius = 260;
+
     ctx.strokeStyle = theme.secondary;
     ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.arc(centerX, centerY, radius + 24, 0, Math.PI * 2);
+    ctx.arc(centerX, centerY, radius + 22, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.fillStyle = theme.secondary;
-    ctx.font = '900 19px Inter, monospace, sans-serif';
+    ctx.font = '900 20px Inter, monospace, sans-serif';
     drawCurvedText(
       ctx,
       'HACKER HOUSE GOA 2026 • BUILD IN GOA • SHIP FROM PARADISE • ',
       centerX,
       centerY,
-      radius + 12,
+      radius + 10,
       -Math.PI / 2
     );
 
@@ -304,33 +305,61 @@ function drawSinglePhotoHero(
     ctx.beginPath();
     ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
     ctx.clip();
+
+    ctx.fillStyle = theme.panel;
+    ctx.fillRect(centerX - radius, centerY - radius, radius * 2, radius * 2);
+    drawGenerativeBackground(ctx, width, height, theme, seed);
+
+    if (photo) {
+      const processedCanvas = getProcessedPhotoCanvas({
+        image: photo.image,
+        crop: photo.crop,
+        width: radius * 2,
+        height: radius * 2,
+        palette: theme.duotone,
+        enableDuotone,
+        isFastPreview
+      });
+      ctx.drawImage(processedCanvas, centerX - radius, centerY - radius, radius * 2, radius * 2);
+    } else {
+      drawProceduralSampleAvatar(ctx, centerX - radius, centerY - radius, radius * 2, radius * 2, theme);
+    }
   } else {
-    drawHexagonPath(ctx, centerX, centerY, radius + 15);
-    ctx.lineWidth = 8;
+    // Wide Landscape Frame for Group Photos / Hexagon Mode
+    const boxW = 620;
+    const boxH = 460;
+    const boxX = centerX - boxW / 2;
+    const boxY = centerY - boxH / 2;
+
     ctx.strokeStyle = theme.secondary;
+    ctx.lineWidth = 6;
+    roundRect(ctx, boxX - 10, boxY - 10, boxW + 20, boxH + 20, 32);
     ctx.stroke();
 
-    drawHexagonPath(ctx, centerX, centerY, radius);
+    ctx.strokeStyle = theme.primary;
+    ctx.lineWidth = 8;
+    roundRect(ctx, boxX, boxY, boxW, boxH, 24);
+    ctx.stroke();
     ctx.clip();
-  }
 
-  ctx.fillStyle = theme.panel;
-  ctx.fillRect(centerX - radius, centerY - radius, radius * 2, radius * 2);
-  drawGenerativeBackground(ctx, width, height, theme, seed);
+    ctx.fillStyle = theme.panel;
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+    drawGenerativeBackground(ctx, width, height, theme, seed);
 
-  if (photo) {
-    const processedCanvas = getProcessedPhotoCanvas({
-      image: photo.image,
-      crop: photo.crop,
-      width: radius * 2,
-      height: radius * 2,
-      palette: theme.duotone,
-      enableDuotone,
-      isFastPreview
-    });
-    ctx.drawImage(processedCanvas, centerX - radius, centerY - radius, radius * 2, radius * 2);
-  } else {
-    drawProceduralSampleAvatar(ctx, centerX - radius, centerY - radius, radius * 2, radius * 2, theme);
+    if (photo) {
+      const processedCanvas = getProcessedPhotoCanvas({
+        image: photo.image,
+        crop: photo.crop,
+        width: boxW,
+        height: boxH,
+        palette: theme.duotone,
+        enableDuotone,
+        isFastPreview
+      });
+      ctx.drawImage(processedCanvas, boxX, boxY, boxW, boxH);
+    } else {
+      drawProceduralSampleAvatar(ctx, boxX, boxY, boxW, boxH, theme);
+    }
   }
 
   ctx.restore();
@@ -455,65 +484,72 @@ function drawSquadPhotoHero(
 function drawCollectibleDecorations(ctx: CanvasRenderingContext2D, width: number, y: number, theme: ThemeConfig) {
   ctx.save();
 
-  const leftX = 70;
-  const signY = y + 150;
-
-  ctx.fillStyle = '#8b5a2b';
-  ctx.fillRect(leftX + 40, signY - 20, 10, 240);
-
-  const signs = [
-    { text: 'BUILD', color: '#f7cf3b', angle: -0.1 },
-    { text: 'SHIP', color: '#e8177d', angle: 0.08 },
-    { text: 'REPEAT', color: '#0f4a2e', angle: -0.06 }
-  ];
-
-  signs.forEach((s, idx) => {
-    ctx.save();
-    ctx.translate(leftX + 45, signY + idx * 58);
-    ctx.rotate(s.angle);
-    ctx.fillStyle = s.color;
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    roundRect(ctx, -55, -24, 110, 48, 8);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = s.color === '#0f4a2e' ? '#ffffff' : '#0f4a2e';
-    ctx.font = '900 18px Inter, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(s.text, 0, 7);
-    ctx.restore();
-  });
-
-  const rightX = width - 180;
-  const houseY = y + 170;
+  // Left Side: Retro Official Ticket Badge (Replaces BUILD SHIP REPEAT post)
+  const leftX = 55;
+  const leftY = y + 175;
 
   ctx.save();
-  ctx.translate(rightX, houseY);
+  ctx.translate(leftX, leftY);
+  ctx.rotate(-0.06);
 
-  ctx.fillStyle = '#f7f1dc';
-  ctx.fillRect(20, 40, 100, 90);
-  ctx.fillStyle = '#e8177d';
-  ctx.beginPath();
-  ctx.moveTo(10, 40);
-  ctx.lineTo(70, 0);
-  ctx.lineTo(130, 40);
-  ctx.closePath();
+  ctx.fillStyle = theme.primary;
+  ctx.strokeStyle = theme.secondary;
+  ctx.lineWidth = 3;
+  roundRect(ctx, 0, 0, 110, 140, 14);
   ctx.fill();
+  ctx.stroke();
 
-  ctx.fillStyle = '#0f4a2e';
-  ctx.fillRect(40, 80, 26, 50);
-  ctx.fillStyle = '#f7cf3b';
-  ctx.fillRect(80, 60, 28, 28);
+  ctx.fillStyle = theme.secondary;
+  ctx.font = '900 13px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('🌴 HH GOA 🌴', 55, 26);
 
-  ctx.fillStyle = '#e8177d';
-  ctx.beginPath();
-  ctx.arc(10, 120, 14, 0, Math.PI * 2);
-  ctx.arc(60, 120, 14, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillRect(15, 100, 40, 12);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 18px Inter, sans-serif';
+  ctx.fillText('OFFICIAL', 55, 52);
+  ctx.fillText('BUILDER', 55, 72);
 
+  ctx.fillStyle = theme.secondary;
+  ctx.font = '900 11px Inter, sans-serif';
+  ctx.fillText('OCT 28–31', 55, 102);
+  ctx.fillText('2026', 55, 120);
   ctx.restore();
+
+  // Right Side: Retro Sunset Palm Emblem (Replaces MINI HOUSE)
+  const rightX = width - 165;
+  const rightY = y + 180;
+
+  ctx.save();
+  ctx.translate(rightX, rightY);
+
+  ctx.fillStyle = '#07130e';
+  ctx.strokeStyle = theme.secondary;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(55, 65, 58, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = theme.primary;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(55, 65, 50, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = theme.secondary;
+  ctx.font = '900 24px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('🌴', 55, 55);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 12px Inter, sans-serif';
+  ctx.fillText('PARADISE', 55, 76);
+
+  ctx.fillStyle = theme.primary;
+  ctx.font = '900 10px Inter, sans-serif';
+  ctx.fillText('GOA 2026', 55, 94);
+  ctx.restore();
+
   ctx.restore();
 }
 
@@ -785,7 +821,7 @@ function drawFooterBanner(ctx: CanvasRenderingContext2D, width: number, y: numbe
 
   ctx.fillStyle = theme.secondary;
   ctx.font = '900 20px Inter, sans-serif';
-  ctx.fillText('hhgoa.com • Oct 28–31, 2026 • Goa, India', width / 2, y + 78);
+  ctx.fillText('hh-goa-task1.vercel.app • Oct 28–31, 2026 • Goa, India', width / 2, y + 78);
   ctx.restore();
 }
 

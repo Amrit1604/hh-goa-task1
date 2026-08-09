@@ -7,20 +7,35 @@ import { Card3DViewer } from '@/components/Card3DViewer';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const metadataBase = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000');
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://hh-goa-task1.vercel.app';
+const metadataBase = new URL(SITE_URL);
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const { id } = params;
-  const imagePath = `/generated/${id}.png`;
+  const imagePath = `${SITE_URL}/generated/${id}.png`;
   return {
     metadataBase,
-    title: `HACKER HOUSE GOA 2026 Pass ${id}`,
+    title: `HACKER HOUSE GOA 2026 Pass #${id}`,
+    description: 'Official Collectible Builder Pass for Hacker House Goa 2026 • Oct 28–31, 2026',
     openGraph: {
-      title: 'HACKER गोवा HOUSE 2026 Collectible Pass',
-      images: [imagePath]
+      title: 'HACKER HOUSE GOA 2026 Collectible Pass',
+      description: 'Official Collectible Builder Pass for Hacker House Goa 2026 • Oct 28–31, 2026',
+      url: `${SITE_URL}/card/${id}`,
+      siteName: 'Hacker House Goa',
+      images: [
+        {
+          url: imagePath,
+          width: 1080,
+          height: 1350,
+          alt: 'Hacker House Goa Builder Pass'
+        }
+      ],
+      type: 'website'
     },
     twitter: {
       card: 'summary_large_image',
+      title: 'HACKER HOUSE GOA 2026 Collectible Pass',
+      description: 'Official Collectible Builder Pass for Hacker House Goa 2026 • Oct 28–31, 2026',
       images: [imagePath]
     }
   };
