@@ -1,0 +1,39 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+@layer base {
+  :root {
+    --forest-dark: #07130e;
+    --forest-deep: #0f4a2e;
+    --gold-yellow: #f7cf3b;
+    --bright-yellow: #f7cf3b;
+    --hot-pink: #e8177d;
+  }
+
+  body {
+    background-color: var(--forest-deep);
+    color: var(--gold-yellow);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  }
+}
+
+.ticket-edge {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+}
+
+.shadow-poster {
+  box-shadow: 8px 8px 0px 0px #07130e;
+}
+
+.shadow-poster-hover:hover {
+  box-shadow: 12px 12px 0px 0px #07130e;
+  transform: translate(-2px, -2px);
+}
