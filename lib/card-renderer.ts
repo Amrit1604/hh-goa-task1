@@ -821,7 +821,7 @@ function drawFooterBanner(ctx: CanvasRenderingContext2D, width: number, y: numbe
 
   ctx.fillStyle = theme.secondary;
   ctx.font = '900 20px Inter, sans-serif';
-  ctx.fillText('hh-goa-task1.vercel.app • Oct 28–31, 2026 • Goa, India', width / 2, y + 78);
+  ctx.fillText('hhgoa.com • Oct 28–31, 2026 • Goa, India', width / 2, y + 78);
   ctx.restore();
 }
 

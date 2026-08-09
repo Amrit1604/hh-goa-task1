@@ -556,12 +556,12 @@ export function GeneratorApp() {
 
           <div className="mt-6 flex flex-wrap justify-center gap-4 font-mono-metadata text-xs font-bold uppercase text-[#f7cf3b]">
             <a
-              href="https://hh-goa-task1.vercel.app"
+              href="https://hhgoa.com"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full border-2 border-[#f7cf3b] bg-[#07130e] px-5 py-2 hover:bg-[#f7cf3b] hover:text-[#07130e] transition"
             >
-              hh-goa-task1.vercel.app
+              hhgoa.com
             </a>
             <span className="rounded-full border-2 border-[#e8177d] bg-[#e8177d]/20 px-5 py-2 text-[#ff8dc5]">
               #FrameInGoa
