@@ -1,13 +1,18 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@imgly/background-removal'],
-  webpack: (config) => {
+  swcMinify: false,
+  webpack: (config, { isServer }) => {
     config.resolve.alias = {
       ...config.resolve.alias,
       sharp$: false,
       'onnxruntime-node$': false,
     };
+
+    if (isServer) {
+      config.externals = [...(config.externals || []), '@imgly/background-removal', 'onnxruntime-web'];
+    }
+
     return config;
   },
 };
